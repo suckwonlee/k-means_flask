@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h2>K-means 클러스터 재학습</h2>
+
+<form method="post">
+    <label>k (클러스터 개수):
+        <input type="number" name="k" value="4" min="2" max="12">
+    </label>
+    <br>
+    <label>시작 연도:
+        <select name="start_year">
+            <option value="">전체</option>
+            {% for y in years %}
+              <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>종료 연도:
+        <select name="end_year">
+            <option value="">전체</option>
+            {% for y in years %}
+              <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <br>
+    <button type="submit">재학습 실행</button>
+</form>
+{% endblock %}

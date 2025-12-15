@@ -1,0 +1,337 @@
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f6fb;
+    color: #333;
+}
+
+header {
+    background: #1f4f99;
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+nav a {
+    color: #e4efff;
+    margin-left: 12px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    padding: 20px;
+    max-width: 960px;
+    margin: 0 auto;
+    background: white;
+    min-height: calc(100vh - 80px);
+}
+
+footer {
+    text-align: center;
+    padding: 8px;
+    font-size: 12px;
+    color: #666;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 6px 8px;
+    font-size: 13px;
+}
+
+table th {
+    background: #f0f4ff;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-right: 4px;
+    margin-bottom: 2px;
+}
+
+.badge-alert {
+    background: #ffe2e2;
+    color: #b10000;
+}
+
+/* 다크 모드에서 내용 영역 링크 색상 조정 */
+body.dark-mode main a {
+    color: #bfdbfe;
+    text-decoration: none;
+}
+
+body.dark-mode main a:visited {
+    color: #a5b4fc;
+}
+
+body.dark-mode main a:hover {
+    color: #e0f2fe;
+    text-decoration: underline;
+}
+
+
+.flash-messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px 0;
+}
+
+.flash-messages li {
+    background: #fff5cc;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ffec99;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+/* =========================
+   헤더 우측 도구 영역
+   ========================= */
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.date-search-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.date-search-form label {
+    font-size: 12px;
+}
+
+.date-search-form input[type="date"] {
+    font-size: 12px;
+    padding: 2px 4px;
+}
+
+.date-search-form button {
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: none;
+    background: #e4efff;
+    color: #123766;
+    cursor: pointer;
+}
+
+.date-search-form button:hover {
+    background: #d4e2ff;
+}
+
+.help-link {
+    font-size: 12px;
+    color: #e4efff;
+    text-decoration: underline;
+}
+
+.theme-toggle {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #e4efff;
+    background: transparent;
+    color: #e4efff;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* =========================
+   경보/주의보 배지 레벨
+   ========================= */
+
+.badge-level-watch {
+    background: #ffe8c2;
+    color: #b15a00;
+}
+
+.badge-level-warning {
+    background: #ffb3b3;
+    color: #800000;
+    font-weight: 600;
+}
+
+/* =========================
+   다크 모드
+   ========================= */
+
+body.dark-mode {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+body.dark-mode main {
+    background: #1f2937;
+    color: #e5e7eb;
+}
+
+body.dark-mode header {
+    background: #020617;
+}
+
+body.dark-mode nav a {
+    color: #cbd5f5;
+}
+
+body.dark-mode nav a:hover {
+    text-decoration: underline;
+}
+
+body.dark-mode footer {
+    color: #9ca3af;
+}
+
+body.dark-mode table th {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+body.dark-mode table td {
+    border-color: #374151;
+}
+
+body.dark-mode .flash-messages li {
+    background: #3b4255;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+body.dark-mode .date-search-form button {
+    background: #374151;
+    color: #e5e7eb;
+}
+
+body.dark-mode .date-search-form button:hover {
+    background: #4b5563;
+}
+
+body.dark-mode .help-link {
+    color: #e5e7eb;
+}
+
+body.dark-mode .theme-toggle {
+    border-color: #9ca3af;
+    color: #e5e7eb;
+}
+
+body.dark-mode .badge-alert {
+    background: #7f1d1d;
+    color: #fee2e2;
+}
+
+body.dark-mode .badge-level-watch {
+    background: #78350f;
+    color: #ffedd5;
+}
+
+body.dark-mode .badge-level-warning {
+    background: #7f1d1d;
+    color: #fee2e2;
+}
+/* =========================
+   경보 종류별 배지 색상
+   ========================= */
+
+/* 폭염 계열 (뜨거운 빨간/주황) */
+.badge-alert-heat {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* 한파 계열 (차가운 파랑) */
+.badge-alert-cold {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* 호우(폭우) 계열 */
+.badge-alert-rain {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+/* 대설(폭설) 계열 */
+.badge-alert-snow {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+/* 강풍 계열 */
+.badge-alert-wind {
+    background: #fef9c3;
+    color: #92400e;
+}
+
+/* 건조 계열 */
+.badge-alert-dry {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* 다크 모드에서 경보 종류별 색상 */
+body.dark-mode .badge-alert-heat {
+    background: #7f1d1d;
+    color: #fee2e2;
+}
+
+body.dark-mode .badge-alert-cold {
+    background: #1d4ed8;
+    color: #dbeafe;
+}
+
+body.dark-mode .badge-alert-rain {
+    background: #0ea5e9;
+    color: #e0f2fe;
+}
+
+body.dark-mode .badge-alert-snow {
+    background: #4b5563;
+    color: #e5e7eb;
+}
+
+body.dark-mode .badge-alert-wind {
+    background: #854d0e;
+    color: #fef9c3;
+}
+
+body.dark-mode .badge-alert-dry {
+    background: #92400e;
+    color: #fef3c7;
+}

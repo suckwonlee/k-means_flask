@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <title>서울 날씨 K-means 서비스</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header>
+    <h1>서울 날씨 K-means Web Service</h1>
+    <div class="header-right">
+        <nav class="main-nav">
+            <a href="{{ url_for('dashboard') }}">대시보드</a>
+            <a href="{{ url_for('compare_view') }}">업로드 분석</a>
+            <a href="{{ url_for('cluster_analysis') }}">클러스터 분석</a>
+            <a href="{{ url_for('cluster_filter') }}">시나리오 판정</a>
+            <a href="{{ url_for('predict_view') }}">지정일 체감 날씨 예측</a>
+            <a href="{{ url_for('train_cluster_view') }}">K-means 재학습</a>
+            <a href="{{ url_for('train_predictor_view') }}">예측 모델 학습</a>
+        </nav>
+
+        <div class="header-tools">
+            <form class="date-search-form" id="date-search-form">
+                <label for="search-date">날짜 바로가기</label>
+                <input type="date" id="search-date" name="date">
+                <button type="submit">이동</button>
+            </form>
+                <a href="{{ url_for('help_view') }}" class="help-link">도움말</a>
+            <button type="button" id="theme-toggle" class="theme-toggle">다크 모드</button>
+        </div>
+    </div>
+</header>
+<main>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash-messages">
+        {% for msg in messages %}
+          <li>{{ msg }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+<footer>
+    <small>서울 일별 날씨 데이터 기반 K-means / 특보 수준 분석 데모</small>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not_found %}
+  <h2>날짜별 상세 정보</h2>
+  <p>
+    {% if message %}
+      {{ message }}
+    {% else %}
+      해당 날짜 데이터가 없습니다.
+    {% endif %}
+  </p>
+  {% if date %}
+    <p>요청한 날짜: {{ date }}</p>
+  {% endif %}
+  <p><a href="{{ url_for('dashboard') }}">대시보드로 돌아가기</a></p>
+
+{% else %}
+
+  <h2>{{ row.date.date() }} 날씨 리포트</h2>
+
+  <p>
+      이 화면에서는 하루 동안의 기본 기온·강수·습도와
+      세부 기상 요소, 그리고 프로젝트에서 정의한
+      특보 수준 태그와 K-means 클러스터 정보를 함께 보여줍니다.
+  </p>
+
+  <hr>
+
+  <section>
+      <h3>1. 기본 값</h3>
+      <ul>
+          <li>최고기온: {{ "%.1f"|format(row.tempmax_c) }}℃</li>
+          <li>최저기온: {{ "%.1f"|format(row.tempmin_c) }}℃</li>
+          <li>평균기온: {{ "%.1f"|format(row.temp_c) }}℃</li>
+          <li>일강수량: {{ "%.1f"|format(row.precip_mm) }} mm</li>
+          <li>평균습도: {{ "%.0f"|format(row.humidity) }} %</li>
+          <li>평균 풍속: {{ "%.1f"|format(row.windspeed_kmh) }} km/h</li>
+      </ul>
+  </section>
+
+  <section>
+      <h3>2. 세부 기상 요소</h3>
+      <ul>
+          {% if row.dew is defined %}
+          <li>이슬점: {{ "%.1f"|format(row.dew) }}℃</li>
+          {% endif %}
+
+          {% if row.precipprob is defined %}
+          <li>강수 확률: {{ "%.0f"|format(row.precipprob) }} %</li>
+          {% endif %}
+
+          {% if row.precipcover is defined %}
+          <li>강수 커버리지: {{ "%.0f"|format(row.precipcover) }} %</li>
+          {% endif %}
+
+          {% if row.preciptype is defined and row.preciptype %}
+          <li>강수 유형: {{ row.preciptype }}</li>
+          {% endif %}
+
+          {% if row.snow_cm is defined %}
+          <li>적설량: {{ "%.1f"|format(row.snow_cm) }} cm</li>
+          {% elif row.snow is defined %}
+          <li>적설량(원 데이터): {{ "%.1f"|format(row.snow) }}</li>
+          {% endif %}
+
+          {% if row.snowdepth is defined %}
+          <li>적설 깊이: {{ "%.1f"|format(row.snowdepth) }}</li>
+          {% endif %}
+
+          {% if row.windgust is defined %}
+          <li>최대 돌풍: {{ "%.1f"|format(row.windgust) }} km/h</li>
+          {% endif %}
+
+          {% if row.winddir is defined %}
+          <li>평균 풍향: {{ "%.0f"|format(row.winddir) }}°</li>
+          {% endif %}
+
+          {% if row.sealevelpressure is defined %}
+          <li>해면기압: {{ "%.1f"|format(row.sealevelpressure) }} hPa</li>
+          {% endif %}
+
+          {% if row.cloudcover is defined %}
+          <li>운량(구름): {{ "%.0f"|format(row.cloudcover) }} %</li>
+          {% endif %}
+
+          {% if row.visibility is defined %}
+          <li>가시거리: {{ "%.1f"|format(row.visibility) }} km</li>
+          {% endif %}
+
+          {% if row.solarradiation is defined %}
+          <li>평균 일사량: {{ "%.1f"|format(row.solarradiation) }} W/m²</li>
+          {% endif %}
+
+          {% if row.solarenergy is defined %}
+          <li>일 일사에너지: {{ "%.2f"|format(row.solarenergy) }} MJ/m²</li>
+          {% endif %}
+
+          {% if row.uvindex is defined %}
+          <li>최대 자외선 지수: {{ "%.0f"|format(row.uvindex) }}</li>
+          {% endif %}
+
+          {% if row.severerisk is defined %}
+          <li>극한 기상 위험도(severerisk): {{ row.severerisk }}</li>
+          {% endif %}
+
+          {% if row.effective_humidity is defined %}
+          <li>실효습도(근사): {{ "%.0f"|format(row.effective_humidity) }} %</li>
+          {% endif %}
+
+          {% if row.sunrise is defined %}
+          <li>일출: {{ row.sunrise }}</li>
+          {% endif %}
+
+          {% if row.sunset is defined %}
+          <li>일몰: {{ row.sunset }}</li>
+          {% endif %}
+
+          {% if row.moonphase is defined %}
+          <li>달 위상(0=신월, 0.5=만월 근처): {{ "%.2f"|format(row.moonphase) }}</li>
+          {% endif %}
+      </ul>
+  </section>
+
+  <section>
+      <h3>3. 특보 수준 알림</h3>
+      <p>
+          폭염·한파·호우·대설·강풍·건조에 대해
+          프로젝트 내부 기준으로 “주의보/경보 수준”을 판정해 태그로 표시합니다.
+          실제 기상청 특보와 완전히 일치하는 것은 아닙니다.
+      </p>
+
+      <div class="alert-tags">
+      {% if alerts %}
+          {% for a in alerts %}
+              {% set cls = "badge badge-alert" %}
+              {% if "폭염" in a %}
+                  {% set cls = cls ~ " badge-alert-heat" %}
+              {% elif "한파" in a %}
+                  {% set cls = cls ~ " badge-alert-cold" %}
+              {% elif "호우" in a %}
+                  {% set cls = cls ~ " badge-alert-rain" %}
+              {% elif "대설" in a %}
+                  {% set cls = cls ~ " badge-alert-snow" %}
+              {% elif "강풍" in a %}
+                  {% set cls = cls ~ " badge-alert-wind" %}
+              {% elif "건조" in a %}
+                  {% set cls = cls ~ " badge-alert-dry" %}
+              {% endif %}
+              <span class="{{ cls }}">{{ a }}</span>
+          {% endfor %}
+      {% else %}
+          <p>이 날짜에는 특보 수준 조건이 없습니다.</p>
+      {% endif %}
+      </div>
+  </section>
+
+  <section>
+      <h3>4. 날씨 타입 (K-means 클러스터)</h3>
+      <p>클러스터 ID: <strong>{{ row.cluster }}</strong></p>
+      <p>
+          같은 클러스터에 속한 날들은
+          최고·최저·평균 기온, 강수량, 습도, 풍속 등의 패턴이 서로 비슷한 날들입니다.
+          예를 들어 무더운 장마날끼리 한 묶음, 맑고 선선한 가을날끼리 또 다른 묶음으로 묶인다고 보시면 됩니다.
+      </p>
+      <p>
+          클러스터별 평균 패턴과 자세한 설명은
+          상단 메뉴의 “클러스터 분석” 화면에서 확인할 수 있습니다.
+      </p>
+  </section>
+
+{% endif %}
+
+{% endblock %}

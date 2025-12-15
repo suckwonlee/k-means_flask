@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>대시보드</h2>
+
+<p>
+    서울 일별 날씨 데이터에서 가장 극단적인 날과
+    연도별 요약을 한 화면에서 볼 수 있는 대시보드입니다.
+    날짜를 클릭하면 해당 날짜의 상세 리포트로 이동합니다.
+</p>
+
+<section>
+    <h3>가장 더웠던 날 TOP 5</h3>
+    <table>
+        <tr>
+            <th>날짜</th>
+            <th>최고기온(℃)</th>
+            <th>알림</th>
+        </tr>
+        {% for row in top_hot.itertuples() %}
+        <tr>
+            <td>
+                <a href="{{ url_for('day_detail', date_str=row.date.date()) }}">
+                    {{ row.date.date() }}
+                </a>
+            </td>
+            <td>{{ "%.1f"|format(row.tempmax_c) }}</td>
+            <td>
+                {% for a in row.alerts %}
+                    {% set cls = "badge badge-alert" %}
+                    {% if "폭염" in a %}
+                        {% set cls = cls ~ " badge-alert-heat" %}
+                    {% elif "한파" in a %}
+                        {% set cls = cls ~ " badge-alert-cold" %}
+                    {% elif "호우" in a %}
+                        {% set cls = cls ~ " badge-alert-rain" %}
+                    {% elif "대설" in a %}
+                        {% set cls = cls ~ " badge-alert-snow" %}
+                    {% elif "강풍" in a %}
+                        {% set cls = cls ~ " badge-alert-wind" %}
+                    {% elif "건조" in a %}
+                        {% set cls = cls ~ " badge-alert-dry" %}
+                    {% endif %}
+                    <span class="{{ cls }}">{{ a }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+<section>
+    <h3>가장 추웠던 날 TOP 5</h3>
+    <table>
+        <tr>
+            <th>날짜</th>
+            <th>최저기온(℃)</th>
+            <th>알림</th>
+        </tr>
+        {% for row in top_cold.itertuples() %}
+        <tr>
+            <td>
+                <a href="{{ url_for('day_detail', date_str=row.date.date()) }}">
+                    {{ row.date.date() }}
+                </a>
+            </td>
+            <td>{{ "%.1f"|format(row.tempmin_c) }}</td>
+            <td>
+                {% for a in row.alerts %}
+                    {% set cls = "badge badge-alert" %}
+                    {% if "폭염" in a %}
+                        {% set cls = cls ~ " badge-alert-heat" %}
+                    {% elif "한파" in a %}
+                        {% set cls = cls ~ " badge-alert-cold" %}
+                    {% elif "호우" in a %}
+                        {% set cls = cls ~ " badge-alert-rain" %}
+                    {% elif "대설" in a %}
+                        {% set cls = cls ~ " badge-alert-snow" %}
+                    {% elif "강풍" in a %}
+                        {% set cls = cls ~ " badge-alert-wind" %}
+                    {% elif "건조" in a %}
+                        {% set cls = cls ~ " badge-alert-dry" %}
+                    {% endif %}
+                    <span class="{{ cls }}">{{ a }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+<section>
+    <h3>호우 특보 TOP 5</h3>
+
+    <table>
+        <tr>
+            <th>날짜</th>
+            <th>일 강수량(mm)</th>
+            <th>알림</th>
+        </tr>
+        {% for row in heavy_rain_top.itertuples() %}
+        <tr>
+            <td>
+                <a href="{{ url_for('day_detail', date_str=row.date.date()) }}">
+                    {{ row.date.date() }}
+                </a>
+            </td>
+            <td>{{ "%.1f"|format(row.precip_mm) }}</td>
+            <td>
+                {% for a in row.alerts %}
+                    {% set cls = "badge badge-alert" %}
+                    {% if "폭염" in a %}
+                        {% set cls = cls ~ " badge-alert-heat" %}
+                    {% elif "한파" in a %}
+                        {% set cls = cls ~ " badge-alert-cold" %}
+                    {% elif "호우" in a %}
+                        {% set cls = cls ~ " badge-alert-rain" %}
+                    {% elif "대설" in a %}
+                        {% set cls = cls ~ " badge-alert-snow" %}
+                    {% elif "강풍" in a %}
+                        {% set cls = cls ~ " badge-alert-wind" %}
+                    {% elif "건조" in a %}
+                        {% set cls = cls ~ " badge-alert-dry" %}
+                    {% endif %}
+                    <span class="{{ cls }}">{{ a }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+<section>
+    <h3>대설 특보 TOP 5</h3>
+
+    <table>
+        <tr>
+            <th>날짜</th>
+            <th>적설량(cm)</th>
+            <th>알림</th>
+        </tr>
+        {% for row in heavy_snow_top.itertuples() %}
+        <tr>
+            <td>
+                <a href="{{ url_for('day_detail', date_str=row.date.date()) }}">
+                    {{ row.date.date() }}
+                </a>
+            </td>
+            <td>{{ "%.1f"|format(row.snow_cm) }}</td>
+            <td>
+                {% for a in row.alerts %}
+                    {% set cls = "badge badge-alert" %}
+                    {% if "폭염" in a %}
+                        {% set cls = cls ~ " badge-alert-heat" %}
+                    {% elif "한파" in a %}
+                        {% set cls = cls ~ " badge-alert-cold" %}
+                    {% elif "호우" in a %}
+                        {% set cls = cls ~ " badge-alert-rain" %}
+                    {% elif "대설" in a %}
+                        {% set cls = cls ~ " badge-alert-snow" %}
+                    {% elif "강풍" in a %}
+                        {% set cls = cls ~ " badge-alert-wind" %}
+                    {% elif "건조" in a %}
+                        {% set cls = cls ~ " badge-alert-dry" %}
+                    {% endif %}
+                    <span class="{{ cls }}">{{ a }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+<section>
+    <h3>강풍 특보 TOP 5</h3>
+
+    <table>
+        <tr>
+            <th>날짜</th>
+            <th>평균 풍속(km/h)</th>
+            <th>알림</th>
+        </tr>
+        {% for row in strong_wind_top.itertuples() %}
+        <tr>
+            <td>
+                <a href="{{ url_for('day_detail', date_str=row.date.date()) }}">
+                    {{ row.date.date() }}
+                </a>
+            </td>
+            <td>{{ "%.1f"|format(row.windspeed_kmh) }}</td>
+            <td>
+                {% for a in row.alerts %}
+                    {% set cls = "badge badge-alert" %}
+                    {% if "폭염" in a %}
+                        {% set cls = cls ~ " badge-alert-heat" %}
+                    {% elif "한파" in a %}
+                        {% set cls = cls ~ " badge-alert-cold" %}
+                    {% elif "호우" in a %}
+                        {% set cls = cls ~ " badge-alert-rain" %}
+                    {% elif "대설" in a %}
+                        {% set cls = cls ~ " badge-alert-snow" %}
+                    {% elif "강풍" in a %}
+                        {% set cls = cls ~ " badge-alert-wind" %}
+                    {% elif "건조" in a %}
+                        {% set cls = cls ~ " badge-alert-dry" %}
+                    {% endif %}
+                    <span class="{{ cls }}">{{ a }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+<section>
+    <h3>건조 특보 TOP 5</h3>
+
+    <table>
+        <tr>
+            <th>날짜</th>
+            <th>실효습도(%)</th>
+            <th>알림</th>
+        </tr>
+        {% for row in dry_top.itertuples() %}
+        <tr>
+            <td>
+                <a href="{{ url_for('day_detail', date_str=row.date.date()) }}">
+                    {{ row.date.date() }}
+                </a>
+            </td>
+            <td>{{ "%.0f"|format(row.effective_humidity) }}</td>
+            <td>
+                {% for a in row.alerts %}
+                    {% set cls = "badge badge-alert" %}
+                    {% if "폭염" in a %}
+                        {% set cls = cls ~ " badge-alert-heat" %}
+                    {% elif "한파" in a %}
+                        {% set cls = cls ~ " badge-alert-cold" %}
+                    {% elif "호우" in a %}
+                        {% set cls = cls ~ " badge-alert-rain" %}
+                    {% elif "대설" in a %}
+                        {% set cls = cls ~ " badge-alert-snow" %}
+                    {% elif "강풍" in a %}
+                        {% set cls = cls ~ " badge-alert-wind" %}
+                    {% elif "건조" in a %}
+                        {% set cls = cls ~ " badge-alert-dry" %}
+                    {% endif %}
+                    <span class="{{ cls }}">{{ a }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% if year_stats %}
+<section>
+    <h3>연도별 요약 (평균 기온·강수·특보 일수)</h3>
+    <p>
+        각 연도에 대해 평균 최고·최저 기온, 총 강수량과
+        폭염·한파·호우·건조 특보 수준 일수를 간단히 모은 표입니다.
+    </p>
+    <table>
+        <tr>
+            <th>연도</th>
+            <th>평균 최고(℃)</th>
+            <th>평균 최저(℃)</th>
+            <th>총 강수량(mm)</th>
+            <th>폭염 일수</th>
+            <th>한파 일수</th>
+            <th>호우 일수</th>
+            <th>건조 일수</th>
+        </tr>
+        {% for y in year_stats %}
+        <tr>
+            <td>{{ y.year }}</td>
+            <td>{{ "%.1f"|format(y.tempmax_avg) }}</td>
+            <td>{{ "%.1f"|format(y.tempmin_avg) }}</td>
+            <td>{{ "%.1f"|format(y.precip_sum) }}</td>
+            <td>{{ y.heat_days }}</td>
+            <td>{{ y.cold_days }}</td>
+            <td>{{ y.heavy_rain_days }}</td>
+            <td>{{ y.dry_days }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endif %}
+{% endblock %}

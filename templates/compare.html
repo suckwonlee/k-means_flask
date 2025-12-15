@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>업로드 CSV 분석</h2>
+
+<p>
+    CSV 파일을 업로드하면, 해당 데이터만을 대상으로
+    기본 통계와 여러 그래프를 통해 날씨 특징을 확인할 수 있습니다.
+</p>
+
+<hr>
+
+<section class="mb-4">
+    <h3>1. CSV 업로드</h3>
+
+    <form method="post" enctype="multipart/form-data" class="mb-3">
+        <div class="mb-3">
+            <label for="file" class="form-label">분석할 CSV 파일 선택</label>
+            <input
+                type="file"
+                id="file"
+                name="file"
+                accept=".csv"
+                class="form-control"
+                required
+            >
+        </div>
+        <button type="submit" class="btn btn-primary">
+            업로드 및 분석
+        </button>
+    </form>
+
+    {% if upload_filename %}
+    <p class="mt-2">
+        <strong>업로드한 파일:</strong>
+        {{ upload_filename }}
+    </p>
+    {% endif %}
+</section>
+
+{% if stats %}
+<hr>
+
+<section class="mb-4">
+    <h3>2. 업로드 데이터 요약</h3>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <tbody>
+                <tr>
+                    <th scope="row">총 일수</th>
+                    <td>{{ stats.total_days }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">시작 날짜</th>
+                    <td>{{ stats.start_date.date() }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">종료 날짜</th>
+                    <td>{{ stats.end_date.date() }}</td>
+                </tr>
+                {% if stats.tempmax_avg is not none %}
+                <tr>
+                    <th scope="row">평균 최고기온 (℃)</th>
+                    <td>{{ "%.2f"|format(stats.tempmax_avg) }}</td>
+                </tr>
+                {% endif %}
+                {% if stats.tempmin_avg is not none %}
+                <tr>
+                    <th scope="row">평균 최저기온 (℃)</th>
+                    <td>{{ "%.2f"|format(stats.tempmin_avg) }}</td>
+                </tr>
+                {% endif %}
+                {% if stats.temp_avg is not none %}
+                <tr>
+                    <th scope="row">평균기온 (℃)</th>
+                    <td>{{ "%.2f"|format(stats.temp_avg) }}</td>
+                </tr>
+                {% endif %}
+                {% if stats.rainy_days is defined %}
+                <tr>
+                    <th scope="row">비 오는 날 수</th>
+                    <td>{{ stats.rainy_days }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">비 안 오는 날 수</th>
+                    <td>{{ stats.dry_days }}</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% if plot_paths %}
+<hr>
+
+<section class="mb-4">
+    <h3>3. 시각화 결과</h3>
+
+    <div class="mb-4">
+        <h5>날짜별 최고기온</h5>
+        {% if plot_paths.daily_temp %}
+        <img
+            src="{{ url_for('static', filename=plot_paths.daily_temp) }}"
+            alt="날짜별 최고기온 선 그래프"
+            class="img-fluid border rounded"
+        >
+        {% else %}
+        <p class="text-muted">날짜별 최고기온 그래프를 생성할 수 없습니다.</p>
+        {% endif %}
+    </div>
+
+    <div class="mb-4">
+        <h5>최고기온 분포</h5>
+        {% if plot_paths.temp_hist %}
+        <img
+            src="{{ url_for('static', filename=plot_paths.temp_hist) }}"
+            alt="최고기온 히스토그램"
+            class="img-fluid border rounded"
+        >
+        {% else %}
+        <p class="text-muted">최고기온 분포 그래프를 생성할 수 없습니다.</p>
+        {% endif %}
+    </div>
+
+    <div class="mb-4">
+        <h5>월별 평균기온</h5>
+        {% if plot_paths.monthly_temp %}
+        <img
+            src="{{ url_for('static', filename=plot_paths.monthly_temp) }}"
+            alt="월별 평균기온 막대그래프"
+            class="img-fluid border rounded"
+        >
+        {% else %}
+        <p class="text-muted">월별 평균기온 그래프를 생성할 수 없습니다.</p>
+        {% endif %}
+    </div>
+
+    <div class="mb-4">
+        <h5>비 오는 날 vs 비 안 오는 날</h5>
+        {% if plot_paths.rain_compare %}
+        <img
+            src="{{ url_for('static', filename=plot_paths.rain_compare) }}"
+            alt="비 오는 날 vs 비 안 오는 날 비교 그래프"
+            class="img-fluid border rounded"
+        >
+        {% else %}
+        <p class="text-muted">비 오는 날/안 오는 날을 비교할 수 있는 데이터가 부족합니다.</p>
+        {% endif %}
+    </div>
+
+    <div class="mb-4">
+        <h5>k-means 클러스터 크기</h5>
+        {% if plot_paths.cluster_sizes %}
+        <img
+            src="{{ url_for('static', filename=plot_paths.cluster_sizes) }}"
+            alt="k-means 클러스터 크기 그래프"
+            class="img-fluid border rounded"
+        >
+        {% else %}
+        <p class="text-muted">k-means 클러스터 크기 그래프를 생성할 수 없습니다.</p>
+        {% endif %}
+    </div>
+
+</section>
+{% endif %}
+
+{% endblock %}

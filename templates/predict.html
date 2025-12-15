@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>지정한 날짜 체감 날씨 예측</h2>
+
+<p>
+    예측 모델은 전체 기간의 일별 날씨 데이터를 학습한 뒤,<br>
+    사용자가 선택한 날짜의 <strong>온도·바람·하늘상태·강수량·체감온도</strong>를 한 번에 예측합니다.<br>
+    관측 데이터가 아직 없는 날이라도, 인접한 관측일 정보를 이용해 예측을 시도합니다.
+</p>
+
+<section>
+    <h3>예측 대상 날짜 선택</h3>
+    <form method="post">
+        <label>
+            예측할 날짜:
+            <input type="date" name="target_date" value="{{ target_date }}">
+        </label>
+        <button type="submit">예측하기</button>
+    </form>
+    <p style="font-size:12px; color:#666;">
+        기본값은 데이터가 존재하는 마지막 날짜입니다.
+    </p>
+</section>
+
+{% if obs %}
+<section>
+    <h3>선택한 날짜 관측값 요약</h3>
+    <table class="simple-table">
+        <tr>
+            <th>항목</th>
+            <th>값</th>
+        </tr>
+        <tr>
+            <td>최고기온</td>
+            <td>
+                {% if obs.tempmax_c is not none %}
+                    {{ "%.1f"|format(obs.tempmax_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>최저기온</td>
+            <td>
+                {% if obs.tempmin_c is not none %}
+                    {{ "%.1f"|format(obs.tempmin_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>평균기온</td>
+            <td>
+                {% if obs.temp_c is not none %}
+                    {{ "%.1f"|format(obs.temp_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>체감온도(간이)</td>
+            <td>
+                {% if obs.feelslike_c is not none %}
+                    {{ "%.1f"|format(obs.feelslike_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>상대습도</td>
+            <td>
+                {% if obs.humidity is not none %}
+                    {{ "%.1f"|format(obs.humidity) }} %
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>강수량</td>
+            <td>
+                {% if obs.precip_mm is not none %}
+                    {{ "%.2f"|format(obs.precip_mm) }} mm
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>풍속</td>
+            <td>
+                {% if obs.windspeed_kmh is not none %}
+                    {{ "%.1f"|format(obs.windspeed_kmh) }} km/h
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>하늘상태(구름량)</td>
+            <td>
+                {% if obs.cloudcover is not none %}
+                    {{ "%.1f"|format(obs.cloudcover) }} %
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</section>
+{% endif %}
+
+{% if pred %}
+<section>
+    <h3>체감 날씨 예측 결과</h3>
+    <p>
+        선택한 날짜 <strong>{{ target_date }}</strong>에 대한<br>
+        주요 기상 요소의 <strong>관측값 vs 예측값</strong> 비교입니다.
+    </p>
+
+    <table class="simple-table">
+        <tr>
+            <th>항목</th>
+            <th>관측값</th>
+            <th>예측값</th>
+        </tr>
+        <tr>
+            <td>최고기온</td>
+            <td>
+                {% if obs and obs.tempmax_c is not none %}
+                    {{ "%.1f"|format(obs.tempmax_c) }} ℃
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.tempmax_c is not none %}
+                    {{ "%.1f"|format(pred.tempmax_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>최저기온</td>
+            <td>
+                {% if obs and obs.tempmin_c is not none %}
+                    {{ "%.1f"|format(obs.tempmin_c) }} ℃
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.tempmin_c is not none %}
+                    {{ "%.1f"|format(pred.tempmin_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>평균기온</td>
+            <td>
+                {% if obs and obs.temp_c is not none %}
+                    {{ "%.1f"|format(obs.temp_c) }} ℃
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.temp_c is not none %}
+                    {{ "%.1f"|format(pred.temp_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>체감온도(간이)</td>
+            <td>
+                {% if obs and obs.feelslike_c is not none %}
+                    {{ "%.1f"|format(obs.feelslike_c) }} ℃
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.feelslike_c is not none %}
+                    {{ "%.1f"|format(pred.feelslike_c) }} ℃
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>상대습도</td>
+            <td>
+                {% if obs and obs.humidity is not none %}
+                    {{ "%.1f"|format(obs.humidity) }} %
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.humidity is not none %}
+                    {{ "%.1f"|format(pred.humidity) }} %
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>강수량</td>
+            <td>
+                {% if obs and obs.precip_mm is not none %}
+                    {{ "%.2f"|format(obs.precip_mm) }} mm
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.precip_mm is not none %}
+                    {{ "%.2f"|format(pred.precip_mm) }} mm
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>풍속</td>
+            <td>
+                {% if obs and obs.windspeed_kmh is not none %}
+                    {{ "%.1f"|format(obs.windspeed_kmh) }} km/h
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.windspeed_kmh is not none %}
+                    {{ "%.1f"|format(pred.windspeed_kmh) }} km/h
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>하늘상태(구름량)</td>
+            <td>
+                {% if obs and obs.cloudcover is not none %}
+                    {{ "%.1f"|format(obs.cloudcover) }} %
+                {% else %}
+                    관측값 없음
+                {% endif %}
+            </td>
+            <td>
+                {% if pred.cloudcover is not none %}
+                    {{ "%.1f"|format(pred.cloudcover) }} %
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</section>
+{% endif %}
+
+{% if metrics %}
+<section>
+    <h3>모델 전체 평가 요약 (최고기온 기준)</h3>
+    <ul>
+        <li>사용한 학습 샘플 수: {{ metrics.n_samples }}</li>
+        {% if metrics.n_train is defined %}
+        <li>학습 / 검증 샘플 수: {{ metrics.n_train }} / {{ metrics.n_test }}</li>
+        {% endif %}
+        <li>평균 절대 오차(MAE): {{ "%.2f"|format(metrics.mae) }} ℃</li>
+        <li>제곱근 평균제곱오차(RMSE): {{ "%.2f"|format(metrics.rmse) }} ℃</li>
+        <li>1℃ 이내 오차 비율: {{ "%.1f"|format(metrics.within_1 * 100) }} %</li>
+        <li>2℃ 이내 오차 비율: {{ "%.1f"|format(metrics.within_2 * 100) }} %</li>
+    </ul>
+
+    <p style="font-size:13px; color:#555;">
+        위 평가는 여러 타깃 중 <strong>일 최고기온</strong> 하나를 기준으로 계산한 값입니다.<br>
+        예측값 주변 <strong>±1~2℃</strong> 범위를 실제 최고기온이 존재할 가능성이 높은 구간으로
+        해석할 수 있습니다.
+    </p>
+</section>
+{% endif %}
+
+<section style="margin-top: 24px;">
+    <h3>예측 모델 재학습</h3>
+    <p style="font-size:13px; color:#555;">
+        최근까지의 데이터를 반영해 예측 성능을 유지하려면
+        아래 버튼을 눌러 예측 모델을 다시 학습할 수 있습니다.
+    </p>
+    <a href="{{ url_for('train_predictor_view') }}" class="btn btn-secondary">
+        예측 모델 학습 화면으로 이동
+    </a>
+</section>
+{% endblock %}

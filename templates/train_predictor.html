@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>기후 예측 모델 학습</h2>
+
+<p>
+    서울 일별 날씨 데이터를 이용해
+    <strong> 예측 모델</strong>을 학습합니다.
+</p>
+
+<section>
+    <h3>모델 학습 실행</h3>
+    <form method="post">
+        <p>
+            <button type="submit">예측 모델 학습하기</button>
+        </p>
+        <p style="font-size:12px; color:#666;">
+            버튼을 누르면 현재 로딩된 전체 데이터(df_global)를 기준으로
+            모델을 다시 학습하고 저장합니다.
+        </p>
+    </form>
+</section>
+
+{% if metrics %}
+<section>
+    <h3>검증 결과 요약</h3>
+    <table>
+        <tr>
+            <th>사용 샘플 수</th>
+            <td>{{ metrics.n_samples }}</td>
+        </tr>
+        <tr>
+            <th>학습 / 검증 샘플</th>
+            <td>{{ metrics.n_train }} / {{ metrics.n_test }}</td>
+        </tr>
+        <tr>
+            <th>MAE (평균 절대 오차)</th>
+            <td>{{ "%.2f"|format(metrics.mae) }} ℃</td>
+        </tr>
+        <tr>
+            <th>RMSE (제곱근 평균 제곱 오차)</th>
+            <td>{{ "%.2f"|format(metrics.rmse) }} ℃</td>
+        </tr>
+        <tr>
+            <th>|오차| ≤ 1℃ 비율</th>
+            <td>{{ "%.1f"|format(metrics.within_1 * 100) }} %</td>
+        </tr>
+        <tr>
+            <th>|오차| ≤ 2℃ 비율</th>
+            <td>{{ "%.1f"|format(metrics.within_2 * 100) }} %</td>
+        </tr>
+    </table>
+
+    <p style="font-size:13px; color:#555;">
+        위 비율을 “예측이 이 정도 오차 범위 안에 들어갈 확률”이라고
+        간단히 생각하셔도 무방합니다.
+    </p>
+</section>
+{% endif %}
+{% endblock %}

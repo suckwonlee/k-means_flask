@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>조건 기반 시나리오 판정 & 군집 분포</h2>
+
+<form method="post" class="filter-form">
+    <fieldset>
+        <legend>하루 날씨 조건 입력</legend>
+        <div>
+            <label>평균기온 (℃):
+                <input type="number" step="0.1" name="temp_c" value="{{ form.temp_c }}">
+            </label>
+            <label>최고기온 (℃):
+                <input type="number" step="0.1" name="tempmax_c" value="{{ form.tempmax_c }}">
+            </label>
+            <label>최저기온 (℃):
+                <input type="number" step="0.1" name="tempmin_c" value="{{ form.tempmin_c }}">
+            </label>
+        </div>
+        <div>
+            <label>습도 (%):
+                <input type="number" step="1" name="humidity" value="{{ form.humidity }}">
+            </label>
+            <label>일강수량 (mm):
+                <input type="number" step="0.1" name="precip_mm" value="{{ form.precip_mm }}">
+            </label>
+            <label>풍속 (km/h):
+                <input type="number" step="0.1" name="windspeed_kmh" value="{{ form.windspeed_kmh }}">
+            </label>
+            <label>운량 (%):
+                <input type="number" step="1" name="cloudcover" value="{{ form.cloudcover }}">
+            </label>
+        </div>
+        <div>
+            <label>비슷한 날을 찾을 기간 - 시작 날짜:
+                <input type="date" name="start_date" value="{{ form.start_date }}">
+            </label>
+            <label>종료 날짜:
+                <input type="date" name="end_date" value="{{ form.end_date }}">
+            </label>
+        </div>
+        <p style="font-size:12px; color:#666;">
+            참고: 비슷한 날 검색은 각 항목마다
+            (평균기온 ±2℃, 강수량 ±5mm, 습도 ±5%, 풍속 ±5km/h, 운량 ±10%) 범위로 찾습니다.
+        </p>
+        <button type="submit">시나리오 판정하기</button>
+    </fieldset>
+</form>
+
+{% if classification %}
+<section>
+    <h3>입력 시나리오에 대한 판정</h3>
+
+    <ul>
+        {% if scenario.temp_c is not none %}
+        <li>평균기온: {{ "%.1f"|format(scenario.temp_c) }} ℃</li>
+        {% endif %}
+        {% if scenario.tempmax_c is not none %}
+        <li>최고기온: {{ "%.1f"|format(scenario.tempmax_c) }} ℃</li>
+        {% endif %}
+        {% if scenario.tempmin_c is not none %}
+        <li>최저기온: {{ "%.1f"|format(scenario.tempmin_c) }} ℃</li>
+        {% endif %}
+        {% if scenario.humidity is not none %}
+        <li>습도: {{ "%.0f"|format(scenario.humidity) }} %</li>
+        {% endif %}
+        {% if scenario.precip_mm is not none %}
+        <li>일강수량: {{ "%.1f"|format(scenario.precip_mm) }} mm</li>
+        {% endif %}
+        {% if scenario.windspeed_kmh is not none %}
+        <li>풍속: {{ "%.1f"|format(scenario.windspeed_kmh) }} km/h</li>
+        {% endif %}
+        {% if scenario.cloudcover is not none %}
+        <li>운량: {{ "%.0f"|format(scenario.cloudcover) }} %</li>
+        {% endif %}
+    </ul>
+
+    <p>
+        이 조건은 k-means 기준으로
+        <strong>클러스터 {{ classification.cluster_id }}</strong>
+        ({{ classification.description }})에 가장 가깝습니다.
+    </p>
+
+    {% if classification.is_outlier %}
+    <p style="color:#b10000; font-weight:bold;">
+        · 단, 이 시나리오와 가장 가까운 클러스터 중심까지의 거리가
+        전체 데이터 상위 5% 이상으로 매우 크므로,
+        <u>일반적인 패턴에서 벗어난 이상기후 후보</u>로 볼 수 있습니다.
+    </p>
+    {% else %}
+    <p style="color:#006600;">
+        · 클러스터 중심까지의 거리가 전체 데이터에서 비교적 일반적인 범위(95% 이내)이므로,
+        해당 기후 타입 안에서 나타날 수 있는 <u>보통 수준의 날씨</u>로 볼 수 있습니다.
+    </p>
+    {% endif %}
+
+    <p style="font-size:12px; color:#666;">
+        (참고: min 거리 = {{ "%.3f"|format(classification.min_dist) }},
+        95% 기준 = {{ "%.3f"|format(classification.threshold95) }})
+    </p>
+</section>
+{% endif %}
+
+{% if similar_days_count is not none %}
+<section>
+    <h3>비슷한 날(±허용 범위) 통계</h3>
+    <p>조건과 비슷한 날 수: <strong>{{ similar_days_count }}일</strong></p>
+
+    {% if similar_days_count == 0 %}
+        <p>해당 조건과 비슷한 날이 없습니다. 값 범위를 조금 완화해서 다시 시도해 보세요.</p>
+    {% else %}
+        <h4>클러스터 분포</h4>
+        <table>
+            <tr>
+                <th>클러스터 ID</th>
+                <th>일수</th>
+            </tr>
+            {% for cid, cnt in cluster_counts.items() %}
+            <tr>
+                <td>{{ cid }}</td>
+                <td>{{ cnt }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h4>예시 날짜 (최대 50개)</h4>
+        <table>
+            <tr>
+                <th>날짜</th>
+                <th>평균기온(℃)</th>
+                <th>일강수(mm)</th>
+                <th>습도(%)</th>
+                <th>클러스터</th>
+                <th>특보 수준 태그</th>
+            </tr>
+            {% for r in similar_rows %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('day_detail', date_str=r.date.date()) }}">
+                        {{ r.date.date() }}
+                    </a>
+                </td>
+                <td>{{ "%.1f"|format(r.temp_c) }}</td>
+                <td>{{ "%.1f"|format(r.precip_mm) }}</td>
+                <td>{{ "%.0f"|format(r.humidity) }}</td>
+                <td>{{ r.cluster }}</td>
+                <td>
+                    {% for a in r.alerts %}
+                        {% set cls = "badge badge-alert" %}
+                        {% if "경보" in a %}
+                            {% set cls = cls ~ " badge-level-warning" %}
+                        {% elif "주의보" in a %}
+                            {% set cls = cls ~ " badge-level-watch" %}
+                        {% endif %}
+                        <span class="{{ cls }}">{{ a }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
